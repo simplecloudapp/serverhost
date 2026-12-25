@@ -1,0 +1,26 @@
+serverhost:
+  active: true
+  ForbiddenSafeCallScopeFunction:
+    active: true
+  ForbiddenSuperclass:
+    active: true
+  ForbiddenSuppress:
+    active: true
+  IfElseShouldBeWhen:
+    active: true
+  NoAnyType:
+    active: true
+  NoInferredAnyType:
+    active: true
+  NoMutableStateInObject:
+    active: true
+  NoSideEffectsInInit:
+    active: true
+  NoVar:
+    active: true
+  OneTopLevelTypePerFile:
+    active: true
+  PackageBoundary:
+    active: true
+  PackageMatchesDirectory:
+    active: true

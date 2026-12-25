@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InjectDispatcher:GeneratedControllerEnvironmentVariablesGateway.kt:GeneratedControllerEnvironmentVariablesGateway$IO</ID>
+    <ID>LongParameterList:FileBrowserChunkUploadManager.kt:FileBrowserChunkUploadManager$private fun recordChunk: ChunkUploadResult</ID>
+    <ID>LongParameterList:FileBrowserHttpServer.kt:FileBrowserHttpServer</ID>
+    <ID>LongParameterList:ServerhostGatewayTunnelClient.kt:ServerhostGatewayTunnelClient</ID>
+    <ID>LongParameterList:SharedKeyPeerSync.kt:SharedKeyPeerSync</ID>
+    <ID>MagicNumber:SharedKeyCrypto.kt:SharedKeyCrypto$7</ID>
+    <ID>MagicNumber:SharedKeyCrypto.kt:SharedKeyCrypto$8</ID>
+    <ID>MagicNumber:SharedKeyManager.kt:SharedKeyManager$12</ID>
+    <ID>MagicNumber:SharedKeyPeerSync.kt:SharedKeyPeerSync$12</ID>
+    <ID>MagicNumber:TmuxMultiplexer.kt:TmuxMultiplexer$3</ID>
+    <ID>MaxLineLength:SharedKeyManager.kt:SharedKeyManager$"Another serverhost registered the shared key first (fingerprint {}); requesting the private key from peers"</ID>
+    <ID>MaxLineLength:SharedKeyManager.kt:SharedKeyManager$"Local shared key does not match the network's registered key ({} != {}); it will be replaced via peer sync"</ID>
+    <ID>MaxLineLength:SharedKeyManager.kt:SharedKeyManager$"This serverhost does not hold the shared private key yet; it will be requested from peer serverhosts (fingerprint {})"</ID>
+    <ID>ReturnCount:JavaVersionDetector.kt:JavaVersionDetector$private fun parseJavaVersion: String?</ID>
+    <ID>ReturnCount:ServerhostGatewayTunnelClient.kt:ServerhostGatewayTunnelClient$private fun sendWithBackpressure: Boolean</ID>
+    <ID>ReturnCount:SharedKeyManager.kt:SharedKeyManager$private fun reconcileLocalKey: Status</ID>
+    <ID>SuspendFunSwallowedCancellation:SharedKeyManager.kt:SharedKeyManager$catch (e: Exception) { logger.error("Failed to fetch the network encryption key from the controller: {}", e.message) return markControllerSyncPending() }</ID>
+    <ID>SuspendFunSwallowedCancellation:SharedKeyManager.kt:SharedKeyManager$catch (e: Exception) { logger.error("Failed to register the shared public key with the controller: {}", e.message) null }</ID>
+    <ID>SuspendFunSwallowedCancellation:SharedKeyPeerSync.kt:SharedKeyPeerSync$catch (e: Exception) { logger.warn("Shared key peer sync attempt failed: {}", e.message) false }</ID>
+    <ID>SwallowedException:PortFinder.kt:PortFinder$e: IOException</ID>
+    <ID>SwallowedException:StartWrapperExtractor.kt:StartWrapperExtractor$e: UnsupportedOperationException</ID>
+    <ID>TooGenericExceptionCaught:SharedKeyManager.kt:SharedKeyManager$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SharedKeyPeerSync.kt:SharedKeyPeerSync$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SharedKeyPeerSync.kt:SharedKeyPeerSync$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:StartWrapperExtractor.kt:StartWrapperExtractor$e: Exception</ID>
+    <ID>TooGenericExceptionThrown:PortFinder.kt:PortFinder$throw RuntimeException("No available port found in range ${intRange.first}-${intRange.last}")</ID>
+    <ID>TooManyFunctions:ConfiguredFileBrowserRoot.kt:ConfiguredFileBrowserRoot</ID>
+    <ID>TooManyFunctions:FileBrowserPathResolver.kt:FileBrowserPathResolver</ID>
+    <ID>TooManyFunctions:JavaVersionDetector.kt:JavaVersionDetector</ID>
+    <ID>TooManyFunctions:PluginsLoadAction.kt:PluginsLoadAction : WorkflowAction</ID>
+    <ID>TooManyFunctions:SecretFileManifestManager.kt:SecretFileManifestManager</ID>
+    <ID>TooManyFunctions:SecretFileReconciler.kt:SecretFileReconciler</ID>
+    <ID>TooManyFunctions:ServerhostGatewayTunnelClient.kt:ServerhostGatewayTunnelClient</ID>
+    <ID>TooManyFunctions:SharedKeyCrypto.kt:SharedKeyCrypto</ID>
+    <ID>TooManyFunctions:SharedKeyManager.kt:SharedKeyManager</ID>
+    <ID>TooManyFunctions:SharedKeyPeerSync.kt:SharedKeyPeerSync</ID>
+    <ID>TooManyFunctions:StartWrapperExtractor.kt:StartWrapperExtractor</ID>
+    <ID>UnusedPrivateProperty:SharedKeyPeerSync.kt:SharedKeyPeerSync$private val networkId: String</ID>
+  </CurrentIssues>
+</SmellBaseline>

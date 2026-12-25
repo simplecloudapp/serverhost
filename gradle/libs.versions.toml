@@ -1,0 +1,101 @@
+[versions]
+# Kotlin
+kotlin = "2.3.20"
+kotlin-serialization = "2.3.20"
+
+# Logging
+log4j = "2.22.0"
+slf4j = "2.0.16"
+
+# Configurate
+configurate = "4.2.0"
+
+# Plugins
+foojay-resolver = "0.8.0"
+shadow = "8.3.7"
+openapi-generator = "7.14.0"
+
+# Lint (no stable detekt reads Kotlin 2.3 metadata yet, hence the pinned 2.0 alpha)
+detekt = "2.0.0-alpha.6"
+spotless = "8.10.3"
+ktlint = "1.8.0"
+assertj = "3.27.7"
+
+# Other dependencies
+kotlinx-coroutines = "1.10.2"
+kotlinx-serialization-json = "1.8.1"
+ktor = "3.4.3"
+clikt = "5.0.3"
+jnats = "2.21.2"
+okhttp = "4.12.0"
+toml4j = "0.7.2"
+night-config-toml = "3.8.1"
+controller-proto = "32.0.0.3.20261105222738.c0a8fdee6faf"
+commons-io = "2.19.0"
+gson = "2.13.1"
+commons-compress = "1.28.0"
+xz = "1.11"
+
+[libraries]
+# Kotlin
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
+ktor-server-core = { module = "io.ktor:ktor-server-core-jvm", version.ref = "ktor" }
+ktor-server-netty = { module = "io.ktor:ktor-server-netty-jvm", version.ref = "ktor" }
+ktor-server-partial-content = { module = "io.ktor:ktor-server-partial-content-jvm", version.ref = "ktor" }
+ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negotiation-jvm", version.ref = "ktor" }
+ktor-server-cors = { module = "io.ktor:ktor-server-cors-jvm", version.ref = "ktor" }
+ktor-server-routing-openapi = { module = "io.ktor:ktor-server-routing-openapi-jvm", version.ref = "ktor" }
+ktor-server-swagger = { module = "io.ktor:ktor-server-swagger-jvm", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json-jvm", version.ref = "ktor" }
+
+# Logging
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
+log4j-api = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j" }
+log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", version.ref = "log4j" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+
+# Configurate
+configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
+configurate-gson = { module = "org.spongepowered:configurate-gson", version.ref = "configurate" }
+configurate-extra-kotlin = { module = "org.spongepowered:configurate-extra-kotlin", version.ref = "configurate" }
+
+# TOML
+toml4j = { module = "com.moandjiezana.toml:toml4j", version.ref = "toml4j" }
+night-config-toml = { module = "com.electronwill.night-config:toml", version.ref = "night-config-toml" }
+
+# Other dependencies
+clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }
+jnats = { module = "io.nats:jnats", version.ref = "jnats" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
+okhttp-tls = { module = "com.squareup.okhttp3:okhttp-tls", version.ref = "okhttp" }
+controller-proto = { module = "build.buf.gen:simplecloud_controller_protocolbuffers_kotlin", version.ref = "controller-proto" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
+xz = { module = "org.tukaani:xz", version.ref = "xz" }
+
+# Lint
+detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
+detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
+detekt-core = { module = "dev.detekt:detekt-core", version.ref = "detekt" }
+detekt-rules = { module = "dev.detekt:detekt-rules", version.ref = "detekt" }
+assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+
+[bundles]
+logging = ["log4j-core", "log4j-api", "log4j-slf4j2-impl", "slf4j-api"]
+configurate = ["configurate-yaml", "configurate-gson", "configurate-extra-kotlin"]
+toml = ["toml4j", "night-config-toml"]
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin-serialization" }
+ktor = { id = "io.ktor.plugin", version.ref = "ktor" }
+foojay-resolver = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "foojay-resolver" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+openapi-generator = { id = "org.openapi.generator", version.ref = "openapi-generator" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

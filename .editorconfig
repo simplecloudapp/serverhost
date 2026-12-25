@@ -1,0 +1,16 @@
+root = true
+
+[*.{kt,kts}]
+indent_size = 4
+max_line_length = 120
+ktlint_code_style = intellij_idea
+# Require trailing commas on multi-line declarations and calls (most code already has them).
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+# Wildcard imports are allowed (ktlint can't remove them automatically).
+ktlint_standard_no-wildcard-imports = disabled
+# Rewrites `{ return x }` bodies to `= x` regardless of line length; that's a code change, not formatting.
+ktlint_standard_function-expression-body = disabled
+# Keep class and function headers as written; these rules join one-property-per-line DTOs and signatures.
+ktlint_standard_class-signature = disabled
+ktlint_standard_function-signature = disabled

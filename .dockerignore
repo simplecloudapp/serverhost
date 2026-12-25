@@ -1,0 +1,3 @@
+# The image needs only the jar that CI built.
+*
+!serverhost-runtime/build/libs/serverhost-runtime-*-all.jar

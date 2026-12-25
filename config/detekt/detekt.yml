@@ -1,0 +1,254 @@
+# Applied on top of detekt's defaults (buildUponDefaultConfig = true).
+# The `serverhost` rules come from the serverhost-detekt-rules module and enforce the style guide (see StyleGuideRules
+# and each rule's KDoc).
+# Formatting is ktlint's job (Spotless). Line length is checked here instead, because detekt findings can be
+# baselined and ktlint cannot wrap long string literals by itself.
+
+serverhost:
+  active: true
+  ForbiddenSafeCallScopeFunction:
+    active: true
+  # Reports subclasses of the classes whose constructor style>ForbiddenMethodCall below forbids (mutable collections).
+  ForbiddenSuperclass:
+    active: true
+  # Rejects every @Suppress of a style-guide rule (serverhost-detekt-rules: StyleGuideRules) and can't be suppressed
+  # itself. It replaces detekt's style>ForbiddenSuppress, which only compares exact strings.
+  ForbiddenSuppress:
+    active: true
+  IfElseShouldBeWhen:
+    active: true
+  NoAnyType:
+    active: true
+  NoInferredAnyType:
+    active: true
+  NoMutableStateInObject:
+    active: true
+  NoSideEffectsInInit:
+    active: true
+  NoVar:
+    active: true
+  OneTopLevelTypePerFile:
+    active: true
+  # A file's package is exactly its directory below src/main/kotlin, so the path patterns of the package boundaries
+  # below select files by package.
+  PackageMatchesDirectory:
+    active: true
+
+  # --- Package boundaries -----------------------------------------------------------------------
+  # Each instance applies to the files its includes/excludes select. A `forbidden` entry is a package (with its
+  # sub-packages) or a class (with its members); the rule resolves names and types, so imports, `*` imports, fully
+  # qualified names and typealiases are all covered.
+  PackageBoundary/processIsGeneric:
+    active: true
+    includes: ['**/runtime/process/**']
+    forbidden:
+      - value: 'app.simplecloud.serverhost.runtime.minecraft'
+        reason: '`process` launches any Java process and must not know about Minecraft.'
+      - value: 'app.simplecloud.serverhost.runtime.rest'
+        reason: '`process` must not depend on the REST layer.'
+      - value: 'build.buf.gen'
+        reason: '`process` must not depend on controller protobuf types.'
+      - value: 'app.simplecloud.serverhost.runtime.server'
+        reason: '`process` starts any process and must not know about servers.'
+      - value: 'app.simplecloud.serverhost.runtime.network'
+        reason: '`process` must not depend on the network credentials.'
+      - value: 'app.simplecloud.serverhost.workflows'
+        reason: '`process` must not depend on workflows.'
+      - value: 'io.nats'
+        reason: '`process` must not publish events; the caller does.'
+  PackageBoundary/secretsWithoutRest:
+    active: true
+    includes: ['**/runtime/secrets/**']
+    forbidden:
+      - value: 'app.simplecloud.serverhost.runtime.rest'
+        reason: '`secrets` must not depend on the REST layer.'
+  PackageBoundary/deploymentWithoutRest:
+    active: true
+    includes: ['**/runtime/server/deployment/**']
+    forbidden:
+      - value: 'app.simplecloud.serverhost.runtime.rest'
+        reason: 'Deployments must not depend on the REST layer.'
+  PackageBoundary/cliOnlyInLauncher:
+    active: true
+    excludes: ['**/runtime/launcher/**']
+    forbidden:
+      - value: 'app.simplecloud.serverhost.runtime.launcher.ServerHostStartCommand'
+        reason: 'Pass settings explicitly instead of reading the CLI command.'
+
+complexity:
+  CognitiveComplexMethod:
+    active: true
+  # Off by default; kept off explicitly because it suggests `?.run {}`, which the style guide forbids.
+  ReplaceSafeCallChainWithRun:
+    active: false
+
+coroutines:
+  SuspendFunSwallowedCancellation:
+    active: true
+
+naming:
+  # Replaced by serverhost>PackageMatchesDirectory, which compares the whole directory, not only its end.
+  InvalidPackageDeclaration:
+    active: false
+
+potential-bugs:
+  CastToNullableType:
+    active: true
+  # Style guide (StyleGuideRules): every file declares its package; see serverhost>PackageMatchesDirectory.
+  MissingPackageDeclaration:
+    active: true
+
+style:
+  # ktlint adds the final newline.
+  NewLineAtEndOfFile:
+    active: false
+  # Wildcard imports are allowed (ktlint's no-wildcard-imports is disabled in .editorconfig as well).
+  WildcardImport:
+    active: false
+  # Off by default; kept off explicitly because they suggest patterns the style guide forbids.
+  UseLet:
+    active: false
+  UseIfInsteadOfWhen:
+    active: false
+  ReturnCount:
+    excludeGuardClauses: true
+  ThrowsCount:
+    excludeGuardClauses: true
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      # detekt defaults (listing `methods` replaces them)
+      - value: 'kotlin.io.print'
+        reason: 'print does not allow you to configure the output stream. Use a logger instead.'
+      - value: 'kotlin.io.println'
+        reason: 'println does not allow you to configure the output stream. Use a logger instead.'
+      - value: 'java.math.BigDecimal.<init>(kotlin.Double)'
+        reason: 'using `BigDecimal(Double)` can result in unexpected floating point precision behavior. Use `BigDecimal.valueOf(Double)` or `String.toBigDecimalOrNull()` instead.'
+      - value: 'java.math.BigDecimal.<init>(kotlin.String)'
+        reason: 'using `BigDecimal(String)` can result in a `NumberFormatException`. Use `String.toBigDecimalOrNull()`'
+      - value: 'kotlin.system.measureTimeMillis'
+        reason: 'It is marked as obsolete. Use `kotlin.time.measureTime` instead.'
+      # style guide: immutable data structures
+      - value: 'kotlin.collections.mutableListOf'
+        reason: 'Use immutable collections; build lists with `buildList`.'
+      - value: 'kotlin.collections.mutableMapOf'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'kotlin.collections.mutableSetOf'
+        reason: 'Use immutable collections; build sets with `buildSet`.'
+      - value: 'kotlin.collections.arrayListOf'
+        reason: 'Use immutable collections; build lists with `buildList`.'
+      - value: 'kotlin.collections.hashMapOf'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'kotlin.collections.hashSetOf'
+        reason: 'Use immutable collections; build sets with `buildSet`.'
+      - value: 'kotlin.collections.linkedMapOf'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'kotlin.collections.linkedSetOf'
+        reason: 'Use immutable collections; build sets with `buildSet`.'
+      - value: 'kotlin.collections.sortedMapOf'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'kotlin.collections.sortedSetOf'
+        reason: 'Use immutable collections; build sets with `buildSet`.'
+      # Also matches Kotlin's typealiases (`ArrayList()`, `HashMap()`, ...). Concurrent collections and atomics stay
+      # allowed: they hold state that is genuinely shared.
+      - value: 'java.util.ArrayList.<init>'
+        reason: 'Use immutable collections; build lists with `buildList`.'
+      - value: 'java.util.HashMap.<init>'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'java.util.LinkedHashMap.<init>'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'java.util.HashSet.<init>'
+        reason: 'Use immutable collections; build sets with `buildSet`.'
+      - value: 'java.util.LinkedHashSet.<init>'
+        reason: 'Use immutable collections; build sets with `buildSet`.'
+      - value: 'java.util.TreeMap.<init>'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'java.util.TreeSet.<init>'
+        reason: 'Use immutable collections; build sets with `buildSet`.'
+      - value: 'kotlin.collections.toMutableList'
+        reason: 'Use immutable collections; derive a new list with `+`, `map` or `buildList`.'
+      - value: 'kotlin.collections.toMutableMap'
+        reason: 'Use immutable collections; derive a new map with `+`, `mapValues` or `buildMap`.'
+      - value: 'kotlin.collections.toMutableSet'
+        reason: 'Use immutable collections; derive a new set with `+`, `map` or `buildSet`.'
+      - value: 'kotlin.collections.ArrayDeque.<init>'
+        reason: 'Use immutable collections.'
+      - value: 'java.util.ArrayDeque.<init>'
+        reason: 'Use immutable collections.'
+      - value: 'java.util.LinkedList.<init>'
+        reason: 'Use immutable collections.'
+      - value: 'java.util.EnumMap.<init>'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'java.util.WeakHashMap.<init>'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'kotlin.collections.MutableList'
+        reason: 'Use immutable collections; build lists with `List(size) {}` or `buildList`.'
+      - value: 'kotlin.sequences.toMutableList'
+        reason: 'Use immutable collections; derive a new list with `toList`.'
+      - value: 'kotlin.text.toMutableList'
+        reason: 'Use immutable collections; derive a new list with `toList`.'
+      - value: 'kotlin.sequences.toMutableSet'
+        reason: 'Use immutable collections; derive a new set with `toSet`.'
+      - value: 'kotlin.collections.toHashSet'
+        reason: 'Use immutable collections; derive a new set with `toSet`.'
+      - value: 'kotlin.sequences.toHashSet'
+        reason: 'Use immutable collections; derive a new set with `toSet`.'
+      - value: 'kotlin.text.toHashSet'
+        reason: 'Use immutable collections; derive a new set with `toSet`.'
+      - value: 'kotlin.collections.toSortedSet'
+        reason: 'Use immutable collections; derive a sorted list with `sorted().toSet()`.'
+      - value: 'kotlin.sequences.toSortedSet'
+        reason: 'Use immutable collections; derive a sorted list with `sorted().toSet()`.'
+      - value: 'kotlin.text.toSortedSet'
+        reason: 'Use immutable collections; derive a sorted list with `sorted().toSet()`.'
+      - value: 'kotlin.collections.toSortedMap'
+        reason: 'Use immutable collections; derive a sorted map with `toList().sortedBy { it.first }.toMap()`.'
+      - value: 'kotlin.collections.toCollection'
+        reason: 'Use immutable collections; derive a new one with `toList` or `toSet`.'
+      - value: 'kotlin.sequences.toCollection'
+        reason: 'Use immutable collections; derive a new one with `toList` or `toSet`.'
+      - value: 'kotlin.text.toCollection'
+        reason: 'Use immutable collections; derive a new one with `toList` or `toSet`.'
+      - value: 'java.util.PriorityQueue.<init>'
+        reason: 'Use immutable collections; sort with `sorted`.'
+      - value: 'java.util.IdentityHashMap.<init>'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'java.util.Vector.<init>'
+        reason: 'Use immutable collections; build lists with `buildList`.'
+      - value: 'java.util.Stack.<init>'
+        reason: 'Use immutable collections; build lists with `buildList`.'
+      - value: 'java.util.Hashtable.<init>'
+        reason: 'Use immutable collections; build maps with `buildMap`.'
+      - value: 'java.util.EnumSet.noneOf'
+        reason: 'Use immutable collections; build sets with `setOf` or `buildSet`.'
+      - value: 'java.util.EnumSet.of'
+        reason: 'Use immutable collections; build sets with `setOf` or `buildSet`.'
+      - value: 'java.util.EnumSet.allOf'
+        reason: 'Use immutable collections; use `enumValues<T>().toSet()`.'
+      - value: 'java.util.EnumSet.copyOf'
+        reason: 'Use immutable collections; derive a new set with `toSet`.'
+      - value: 'java.util.EnumSet.range'
+        reason: 'Use immutable collections; build sets with `setOf` or `buildSet`.'
+      - value: 'java.util.EnumSet.complementOf'
+        reason: 'Use immutable collections; derive a new set with `-`.'
+      - value: 'java.util.Arrays.asList'
+        reason: 'Its list can be changed in place; use `listOf` or `toList`.'
+      # Their collections are mutable; `Stream.toList()` returns an unmodifiable list and is fine.
+      - value: 'java.util.stream.Collectors.toList'
+        reason: 'Use immutable collections; collect with `Stream.toList()`.'
+      - value: 'java.util.stream.Collectors.toSet'
+        reason: 'Use immutable collections; collect with `Collectors.toUnmodifiableSet()`.'
+      - value: 'java.util.stream.Collectors.toMap'
+        reason: 'Use immutable collections; collect with `Collectors.toUnmodifiableMap()`.'
+      - value: 'java.util.stream.Collectors.toCollection'
+        reason: 'Use immutable collections; collect with `Stream.toList()`.'
+
+  # Starting processes is the `process` package's job (the package boundaries are under `serverhost` below).
+  ForbiddenMethodCall/processBuilderOnlyInProcess:
+    active: true
+    excludes: ['**/runtime/process/**']
+    methods:
+      - value: 'java.lang.ProcessBuilder.<init>'
+        reason: 'Start processes through the `process` package.'
+      - value: 'java.lang.Runtime.exec'
+        reason: 'Start processes through the `process` package.'
