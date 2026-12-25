@@ -11,6 +11,7 @@ dependencyResolutionManagement {
 
 include(
     "serverhost-shared",
+    "serverhost-controller-client",
     "serverhost-workflows",
     "serverhost-runtime",
     "serverhost-configurator",

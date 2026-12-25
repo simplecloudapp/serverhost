@@ -36,6 +36,14 @@ tasks.named<Detekt>("detekt") {
     enabled = false
 }
 
+// The detekt plugin also puts the module's own compiled classes on the classpath, so linting would wait for
+// compileKotlin. detekt analyzes those sources itself and needs only their dependencies.
+val mainCompileClasspath = the<SourceSetContainer>().named("main").map { it.compileClasspath }
+tasks.named<Detekt>("detektMain") {
+    classpath.setFrom(mainCompileClasspath)
+    friendPaths.setFrom()
+}
+
 // Only lint our own code, not sources generated into the build directory (e.g. the controller client).
 // The directory is read into a local val so the exclude spec doesn't capture the script, which the configuration
 // cache can't serialize.
@@ -64,8 +72,8 @@ val checkDetektBaseline = tasks.register<JavaExec>("checkDetektBaseline") {
 // from detektMain once the build is configured (the provider is evaluated then, also when the configuration cache
 // stores the build) and fails if a module disabled or weakened them. The detektMain baseline is
 // detekt-baseline-main.xml (set by the detekt plugin only when the file exists). Type resolution needs the main compile
-// classpath and the JDK of the module's toolchain (the detekt plugin's defaults); the includes/excludes of the package
-// boundaries are matched against paths relative to basePath. Java sources aren't linted, so modules have none.
+// classpath (set above) and the JDK of the module's toolchain (the detekt plugin's default); the includes/excludes of
+// the package boundaries are matched against paths relative to basePath. Java sources aren't linted, so modules have none.
 val detektSetupProblems: Provider<List<String>> = providers.provider {
     val task = tasks.named<Detekt>("detektMain").get()
     val mainSourceSet = the<SourceSetContainer>().getByName("main")
