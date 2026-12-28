@@ -1,13 +1,17 @@
 package monitor
 
-import "testing"
+import (
+	"testing"
+
+	"serverhost-start-wrapper/internal/ping"
+)
 
 func TestStatusMonitorStopIsIdempotent(t *testing.T) {
 	monitor := &StatusMonitor{stopCh: make(chan struct{})}
 
 	monitor.Stop()
 	monitor.Stop()
-	monitor.sendStatus()
+	monitor.sendStatus(ping.Result{})
 
 	select {
 	case <-monitor.stopCh:

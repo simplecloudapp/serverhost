@@ -15,6 +15,18 @@ import (
 	"serverhost-start-wrapper/internal/process/metrics"
 )
 
+const (
+	statusInterval = 5 * time.Second
+
+	// Some servers start in under a second, so a starting server is pinged more often than its status is reported.
+	startupPingDelay = 100 * time.Millisecond
+
+	// The controller ignores reports until it has processed the serverhost's starting event, which the first answer
+	// of a fast server can overtake. So that answer is reported again. It isn't a new ping, because BungeeCord's
+	// connection throttle can refuse one this soon.
+	repeatedReportDelay = 1 * time.Second
+)
+
 type StatusMonitor struct {
 	connManager    *messaging.ConnectionManager
 	serverPinger   *ping.ServerPinger
@@ -52,18 +64,57 @@ func NewStatusMonitor(connManager *messaging.ConnectionManager, networkId, serve
 
 func (m *StatusMonitor) Start() {
 	messaging.Logger.Printf("Starting server status monitor for server %s at address %s", m.serverId, m.serverAddress)
+	defer messaging.Logger.Printf("Stopping server status monitor for server %s", m.serverId)
 
-	ticker := time.NewTicker(5 * time.Second)
+	answer, answered := m.awaitFirstAnswer()
+	if !answered {
+		return
+	}
+	m.sendStatus(answer)
+
+	select {
+	case <-time.After(repeatedReportDelay):
+		m.sendStatus(answer)
+	case <-m.stopCh:
+		return
+	}
+
+	m.reportUntilStopped()
+}
+
+// awaitFirstAnswer pings the server until it answers, and returns that answer. Until then it reports a failed ping
+// about every statusInterval. It returns false if the monitor is stopped before the server answers.
+func (m *StatusMonitor) awaitFirstAnswer() (ping.Result, bool) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	results := m.serverPinger.PingUntilDone(ctx, m.serverAddress, startupPingDelay)
+
+	nextFailureReportAt := time.Now()
+	for {
+		select {
+		case result := <-results:
+			if result.Err == nil {
+				return result, true
+			}
+			if time.Now().After(nextFailureReportAt) {
+				nextFailureReportAt = time.Now().Add(statusInterval)
+				m.sendStatus(result)
+			}
+		case <-m.stopCh:
+			return ping.Result{}, false
+		}
+	}
+}
+
+func (m *StatusMonitor) reportUntilStopped() {
+	ticker := time.NewTicker(statusInterval)
 	defer ticker.Stop()
-
-	m.sendStatus()
 
 	for {
 		select {
 		case <-ticker.C:
-			m.sendStatus()
+			m.sendStatus(m.pingServer())
 		case <-m.stopCh:
-			messaging.Logger.Printf("Stopping server status monitor for server %s", m.serverId)
 			return
 		}
 	}
@@ -75,7 +126,16 @@ func (m *StatusMonitor) Stop() {
 	})
 }
 
-func (m *StatusMonitor) sendStatus() {
+func (m *StatusMonitor) pingServer() ping.Result {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	startTime := time.Now()
+	response, err := m.serverPinger.Ping(ctx, m.serverAddress)
+	return ping.Result{Response: response, Latency: time.Since(startTime), Err: err}
+}
+
+func (m *StatusMonitor) sendStatus(result ping.Result) {
 	select {
 	case <-m.stopCh:
 		return
@@ -126,19 +186,13 @@ func (m *StatusMonitor) sendStatus() {
 		Successful: false,
 	}
 
-	startTime := time.Now()
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	response, err := m.serverPinger.Ping(ctx, m.serverAddress)
-	latency := time.Since(startTime)
-
-	if err != nil {
-		messaging.Logger.Printf("Failed to ping server %s: %v", m.serverId, err)
+	if result.Err != nil {
+		messaging.Logger.Printf("Failed to ping server %s: %v", m.serverId, result.Err)
 		if messaging.InternalLogger != nil {
-			messaging.InternalLogger.Error("Failed to ping server %s at %s: %v", m.serverId, m.serverAddress, err)
+			messaging.InternalLogger.Error("Failed to ping server %s at %s: %v", m.serverId, m.serverAddress, result.Err)
 		}
 	} else {
+		response := result.Response
 		var serverType controllerv2.PingServerType
 		switch response.ServerType {
 		case ping.ServerTypeJava:
@@ -158,7 +212,7 @@ func (m *StatusMonitor) sendStatus() {
 
 		pingStatus = &controllerv2.PingStatus{
 			Successful:  true,
-			LatencyMs:   int32(latency.Milliseconds()),
+			LatencyMs:   int32(result.Latency.Milliseconds()),
 			ServerType:  serverType,
 			Motd:        response.Description.Text,
 			PlayerCount: int32(response.Players.Online),

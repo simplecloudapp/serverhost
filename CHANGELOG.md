@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.1-beta.106
+
+### Changed
+- Servers become available faster after they start. A starting server was pinged only every 5 seconds, so one that starts in under a second, such as Calcite, still took 5 seconds to become available. It is now pinged continuously, with pauses of 100 milliseconds, until its first answer, which is reported at once. After that, servers are pinged every 5 seconds as before. The change applies to a server from its next start.
+
 ## 0.0.1-beta.105
 
 ### Fixed
