@@ -29,38 +29,25 @@ int64_t getPhysFootprint(int pid) {
 import "C"
 
 import (
-	"runtime"
-
 	"serverhost-start-wrapper/internal/messaging"
 
 	"github.com/shirou/gopsutil/v3/process"
 )
 
-func getProcessMetricsPlatform(proc *process.Process, lastCPUPercent float64) (*ProcessMetrics, error) {
-	metrics := &ProcessMetrics{}
-
+func readMemoryBytes(proc *process.Process) (int64, error) {
 	footprint := int64(C.getPhysFootprint(C.int(proc.Pid)))
 
 	if footprint > 0 {
-		metrics.MemoryBytes = footprint
 		messaging.Logger.Printf("DEBUG darwin cgo: PID %d phys_footprint=%d bytes (%.2f MB)",
 			proc.Pid, footprint, float64(footprint)/(1024*1024))
-	} else {
-		memInfo, err := proc.MemoryInfo()
-		if err != nil {
-			return nil, err
-		}
-		metrics.MemoryBytes = int64(memInfo.RSS)
-		messaging.Logger.Printf("DEBUG darwin cgo: task_for_pid failed, fallback RSS=%d (%.2f MB)",
-			memInfo.RSS, float64(memInfo.RSS)/(1024*1024))
+		return footprint, nil
 	}
 
-	cpuPercent, err := proc.CPUPercent()
+	memInfo, err := proc.MemoryInfo()
 	if err != nil {
-		metrics.CPUPercent = lastCPUPercent
-	} else {
-		metrics.CPUPercent = cpuPercent / float64(runtime.NumCPU())
+		return 0, err
 	}
-
-	return metrics, nil
+	messaging.Logger.Printf("DEBUG darwin cgo: task_for_pid failed, fallback RSS=%d (%.2f MB)",
+		memInfo.RSS, float64(memInfo.RSS)/(1024*1024))
+	return int64(memInfo.RSS), nil
 }

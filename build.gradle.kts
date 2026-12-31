@@ -6,7 +6,7 @@ plugins {
 allprojects {
 
     group = "app.simplecloud"
-    version = "0.0.1-beta.106"
+    version = "0.0.1-beta.107"
 
     repositories {
         mavenCentral()

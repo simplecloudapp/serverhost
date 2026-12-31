@@ -8,7 +8,6 @@ import (
 
 	controllerv2 "buf.build/gen/go/simplecloud/controller/protocolbuffers/go/simplecloud/controller/v2"
 	"github.com/golang/protobuf/proto"
-	"github.com/shirou/gopsutil/v3/process"
 
 	"serverhost-start-wrapper/internal/messaging"
 	"serverhost-start-wrapper/internal/ping"
@@ -39,12 +38,11 @@ type StatusMonitor struct {
 	childPid       int
 	maxMemoryBytes int64
 	lastCPUPercent float64
-	proc           *process.Process
+	processSession *metrics.ProcessSession
 	stopProcess    func()
 }
 
 func NewStatusMonitor(connManager *messaging.ConnectionManager, networkId, serverId, serverAddress string, childPid int, maxMemoryBytes int64, stopProcess func()) *StatusMonitor {
-	proc, _ := process.NewProcess(int32(childPid))
 	messaging.Logger.Printf("Initializing StatusMonitor: childPid=%d, maxMemoryBytes=%d (%.2f GB)",
 		childPid, maxMemoryBytes, float64(maxMemoryBytes)/(1024*1024*1024))
 	return &StatusMonitor{
@@ -57,7 +55,7 @@ func NewStatusMonitor(connManager *messaging.ConnectionManager, networkId, serve
 		stopCh:         make(chan struct{}),
 		childPid:       childPid,
 		maxMemoryBytes: maxMemoryBytes,
-		proc:           proc,
+		processSession: metrics.NewProcessSession(childPid),
 		stopProcess:    stopProcess,
 	}
 }
@@ -150,35 +148,21 @@ func (m *StatusMonitor) sendStatus(result ping.Result) {
 		UptimeSeconds: int64(now.Sub(m.startTime).Seconds()),
 	}
 
-	if m.proc == nil {
-		var err error
-		m.proc, err = process.NewProcess(int32(m.childPid))
-		if err != nil {
-			messaging.Logger.Printf("Failed to get process %d: %v", m.childPid, err)
-			event.MemoryUsedBytes = 0
-			event.MemoryTotalBytes = m.maxMemoryBytes
-			event.MemoryUsagePercent = 0.0
-			event.CpuUsagePercent = 0.0
-		}
-	}
+	procMetrics, err := m.processSession.Measure()
+	if err != nil {
+		messaging.Logger.Printf("Failed to get process metrics for PID %d: %v", m.childPid, err)
+		event.MemoryUsedBytes = 0
+		event.MemoryTotalBytes = m.maxMemoryBytes
+		event.MemoryUsagePercent = 0.0
+		event.CpuUsagePercent = m.lastCPUPercent
+	} else {
+		event.MemoryUsedBytes = procMetrics.MemoryBytes
+		event.MemoryTotalBytes = m.maxMemoryBytes
+		event.CpuUsagePercent = procMetrics.CPUPercent
+		m.lastCPUPercent = procMetrics.CPUPercent
 
-	if m.proc != nil {
-		procMetrics, err := metrics.GetProcessMetrics(m.proc, m.lastCPUPercent)
-		if err != nil {
-			messaging.Logger.Printf("Failed to get process metrics for PID %d: %v", m.childPid, err)
-			event.MemoryUsedBytes = 0
-			event.MemoryTotalBytes = m.maxMemoryBytes
-			event.MemoryUsagePercent = 0.0
-			event.CpuUsagePercent = m.lastCPUPercent
-		} else {
-			event.MemoryUsedBytes = procMetrics.MemoryBytes
-			event.MemoryTotalBytes = m.maxMemoryBytes
-			event.CpuUsagePercent = procMetrics.CPUPercent
-			m.lastCPUPercent = procMetrics.CPUPercent
-
-			if m.maxMemoryBytes > 0 {
-				event.MemoryUsagePercent = float64(procMetrics.MemoryBytes) / float64(m.maxMemoryBytes) * 100
-			}
+		if m.maxMemoryBytes > 0 {
+			event.MemoryUsagePercent = float64(procMetrics.MemoryBytes) / float64(m.maxMemoryBytes) * 100
 		}
 	}
 

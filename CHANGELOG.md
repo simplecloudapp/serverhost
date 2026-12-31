@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.1-beta.107
+
+### Fixed
+- The memory and CPU usage of a server include all processes below the one that was started, except those that open a session of their own (`setsid`). Before, only the started process itself was measured, so a server that starts through a small watcher process, such as Tephra, showed about 6 MB of memory. The change applies to a server from its next start.
+
 ## 0.0.1-beta.106
 
 ### Changed
